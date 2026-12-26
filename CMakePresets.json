@@ -1,0 +1,17 @@
+{
+  "version": 6,
+  "configurePresets": [
+    {
+      "name": "windows-cpu",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/windows-cpu",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
+    }
+  ],
+  "buildPresets": [{ "name": "windows-cpu", "configurePreset": "windows-cpu" }],
+  "testPresets": [{
+    "name": "windows-cpu",
+    "configurePreset": "windows-cpu",
+    "output": { "outputOnFailure": true }
+  }]
+}

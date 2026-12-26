@@ -1,0 +1,15 @@
+/build/
+/storage/
+**/bin/
+**/obj/
+.vs/
+*.user
+
+/.tools/
+__pycache__/
+*.pyc
+*.pdf
+*.docx
+.env
+*.psk
+*.zip

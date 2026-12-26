@@ -1,0 +1,35 @@
+.version 6.0
+.target sm_50
+.address_size 64
+
+.visible .entry paraseal_delta(
+    .param .u64 source,
+    .param .u64 output,
+    .param .u32 length
+)
+{
+    .reg .pred %p<3>;
+    .reg .b32 %r<12>;
+    .reg .b64 %rd<8>;
+    ld.param.u64 %rd1, [source];
+    ld.param.u64 %rd2, [output];
+    ld.param.u32 %r1, [length];
+    mov.u32 %r2, %ctaid.x;
+    mov.u32 %r3, %ntid.x;
+    mov.u32 %r4, %tid.x;
+    mad.lo.u32 %r5, %r2, %r3, %r4;
+    setp.ge.u32 %p1, %r5, %r1;
+    @%p1 bra done;
+    cvt.u64.u32 %rd3, %r5;
+    add.u64 %rd4, %rd1, %rd3;
+    ld.global.u8 %r6, [%rd4];
+    mov.u32 %r7, 0;
+    setp.ne.u32 %p2, %r5, 0;
+    sub.u64 %rd5, %rd4, 1;
+    @%p2 ld.global.u8 %r7, [%rd5];
+    sub.u32 %r8, %r6, %r7;
+    add.u64 %rd6, %rd2, %rd3;
+    st.global.u8 [%rd6], %r8;
+done:
+    ret;
+}

@@ -1,0 +1,40 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="ParaSeal.Desktop.Features.Account.SignInWindow"
+        Title="ParaSeal app lock" Icon="/Assets/paraseal.ico" Width="855" Height="544" MinWidth="680" MinHeight="505"
+        WindowStartupLocation="CenterScreen">
+  <Grid ColumnDefinitions="0.95*,1.05*">
+    <Border Padding="32" Background="{StaticResource Nav}">
+      <Grid RowDefinitions="Auto,*,Auto">
+        <TextBlock Text="ParaSeal" FontSize="22" FontWeight="Bold" Foreground="{StaticResource NavInk}" />
+        <StackPanel Grid.Row="1" VerticalAlignment="Center" Spacing="18">
+          <Border Width="112" Height="112" HorizontalAlignment="Left">
+            <Image Source="/Assets/paraseal-mascot.png" Stretch="Uniform" />
+          </Border>
+          <TextBlock Text="Your archive workspace" FontSize="28" FontWeight="Bold"
+                     Foreground="{StaticResource NavInk}" TextWrapping="Wrap" />
+          <TextBlock Text="Compress, restore and protect files on this PC." TextWrapping="Wrap"
+                     Foreground="{StaticResource Muted}" />
+        </StackPanel>
+        <TextBlock Grid.Row="2" Text="Local desktop account" Foreground="{StaticResource Muted}"/>
+      </Grid>
+    </Border>
+    <Border Grid.Column="1" Padding="36" Background="{StaticResource FileSurface}">
+      <StackPanel VerticalAlignment="Center" Spacing="12">
+        <TextBlock x:Name="SignInHeading" FontSize="30" FontWeight="Bold" Text="Sign in" />
+        <TextBlock x:Name="SignInHint" Classes="secondary" TextWrapping="Wrap" />
+        <TextBlock Text="Access password" FontWeight="SemiBold" />
+        <TextBox x:Name="AccessPassword" PasswordChar="●" MaxLength="1024"
+                 AutomationProperties.Name="Access password" />
+        <StackPanel x:Name="ConfirmGroup" Spacing="7">
+          <TextBlock Text="Confirm access password" FontWeight="SemiBold" />
+          <TextBox x:Name="ConfirmAccess" PasswordChar="●" MaxLength="1024"
+                   AutomationProperties.Name="Confirm access password" />
+        </StackPanel>
+        <TextBlock x:Name="SignInStatus" TextWrapping="Wrap" Classes="secondary" />
+        <Button x:Name="SubmitAccess" IsDefault="True" Classes="primary" Content="Sign in"
+                HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="OnSubmit" />
+      </StackPanel>
+    </Border>
+  </Grid>
+</Window>

@@ -1,0 +1,141 @@
+<Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Styles.Resources>
+    <SolidColorBrush x:Key="Canvas">#F2F0EB</SolidColorBrush>
+    <SolidColorBrush x:Key="Ink">#18232D</SolidColorBrush>
+    <SolidColorBrush x:Key="Muted">#65727C</SolidColorBrush>
+    <SolidColorBrush x:Key="Line">#D8D8D3</SolidColorBrush>
+    <SolidColorBrush x:Key="Brand">#126B61</SolidColorBrush>
+    <SolidColorBrush x:Key="Nav">#202B37</SolidColorBrush>
+    <SolidColorBrush x:Key="NavInk">#F5F7F8</SolidColorBrush>
+    <SolidColorBrush x:Key="NavText">#B3BEC7</SolidColorBrush>
+    <SolidColorBrush x:Key="NavSelected">#344654</SolidColorBrush>
+    <SolidColorBrush x:Key="BlueWash">#E2EAF1</SolidColorBrush>
+    <SolidColorBrush x:Key="FileSurface">#FFFFFF</SolidColorBrush>
+    <SolidColorBrush x:Key="DetailsSurface">#E9EAF0</SolidColorBrush>
+    <SolidColorBrush x:Key="StatusSurface">#DDEBE6</SolidColorBrush>
+    <LinearGradientBrush x:Key="OperationBlue" StartPoint="0%,0%" EndPoint="100%,100%">
+      <GradientStop Color="#DDE8F0" Offset="0" />
+      <GradientStop Color="#C2D4E6" Offset="1" />
+    </LinearGradientBrush>
+  </Styles.Resources>
+  <Style Selector="Window">
+    <Setter Property="FontFamily" Value="Segoe UI" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Foreground" Value="{StaticResource Ink}" />
+    <Setter Property="Background" Value="{StaticResource Canvas}" />
+  </Style>
+  <Style Selector="TextBlock.secondary">
+    <Setter Property="Foreground" Value="{StaticResource Muted}" />
+  </Style>
+  <Style Selector="TextBlock.section">
+    <Setter Property="FontSize" Value="19" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="Border.card">
+    <Setter Property="Background" Value="{StaticResource FileSurface}" />
+    <Setter Property="BorderBrush" Value="{StaticResource Line}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="20" />
+  </Style>
+  <Style Selector="Button">
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Padding" Value="14,9" />
+    <Setter Property="MinHeight" Value="36" />
+  </Style>
+  <Style Selector="Border.card.details">
+    <Setter Property="Background" Value="{StaticResource DetailsSurface}" />
+  </Style>
+  <Style Selector="Button.operation">
+    <Setter Property="MinHeight" Value="48" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{StaticResource Ink}" />
+  </Style>
+  <Style Selector="Button.operation.compress">
+    <Setter Property="Background" Value="{StaticResource OperationBlue}" />
+  </Style>
+  <Style Selector="Button.operation.decompress">
+    <Setter Property="Background" Value="#D6E9DD" />
+  </Style>
+  <Style Selector="Button.operation.encrypt">
+    <Setter Property="Background" Value="#F2E2B7" />
+  </Style>
+  <Style Selector="Button.operation.decrypt">
+    <Setter Property="Background" Value="#F0D8D2" />
+  </Style>
+  <Style Selector="Button.operation:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Foreground" Value="{StaticResource Muted}" />
+  </Style>
+  <Style Selector="Button.primary">
+    <Setter Property="Background" Value="{StaticResource Brand}" />
+    <Setter Property="Foreground" Value="White" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="Button.on-dark">
+    <Setter Property="Background" Value="#DDEBE6" />
+    <Setter Property="Foreground" Value="#18332F" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+  <Style Selector="Button.on-dark:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="#C6E2D9" />
+    <Setter Property="Foreground" Value="#142D29" />
+  </Style>
+  <Style Selector="Button.on-dark:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="#AFD3C7" />
+    <Setter Property="Foreground" Value="#142D29" />
+  </Style>
+  <Style Selector="Button.nav">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{StaticResource NavText}" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+  <Style Selector="TextBlock.nav-group">
+    <Setter Property="FontSize" Value="10" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="Foreground" Value="{StaticResource NavText}" />
+    <Setter Property="Margin" Value="4,0,0,2" />
+    <Setter Property="LetterSpacing" Value="1.2" />
+  </Style>
+  <Style Selector="Button.nav.selected">
+    <Setter Property="Background" Value="{StaticResource NavSelected}" />
+    <Setter Property="Foreground" Value="{StaticResource NavInk}" />
+  </Style>
+  <Style Selector="Button.nav:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="#344654" />
+    <Setter Property="Foreground" Value="#FFFFFF" />
+  </Style>
+  <Style Selector="Button.nav:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="#476071" />
+    <Setter Property="Foreground" Value="#FFFFFF" />
+  </Style>
+  <Style Selector="Border.flow">
+    <Setter Property="Background" Value="#D7E1E3" />
+    <Setter Property="CornerRadius" Value="9" />
+    <Setter Property="Padding" Value="6,12" />
+    <Setter Property="Opacity" Value="0.65" />
+  </Style>
+  <Style Selector="Border.flow.active">
+    <Setter Property="Background" Value="#9BDCCB" />
+    <Setter Property="Opacity" Value="1" />
+  </Style>
+  <Style Selector="Border.flow.active.motion">
+    <Style.Animations>
+      <Animation Duration="0:0:1.2" IterationCount="Infinite">
+        <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0.55" /></KeyFrame>
+        <KeyFrame Cue="50%"><Setter Property="Opacity" Value="1" /></KeyFrame>
+        <KeyFrame Cue="100%"><Setter Property="Opacity" Value="0.55" /></KeyFrame>
+      </Animation>
+    </Style.Animations>
+  </Style>
+  <Style Selector="Border.active#ProcessingRobot">
+    <Style.Animations>
+      <Animation Duration="0:0:1.2" IterationCount="Infinite">
+        <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0.5" /></KeyFrame>
+        <KeyFrame Cue="50%"><Setter Property="Opacity" Value="1" /></KeyFrame>
+        <KeyFrame Cue="100%"><Setter Property="Opacity" Value="0.5" /></KeyFrame>
+      </Animation>
+    </Style.Animations>
+  </Style>
+</Styles>

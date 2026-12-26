@@ -1,0 +1,2 @@
+static const char ps_cuda_delta_image[] = "@CUDA_DELTA_ESCAPED@";
+

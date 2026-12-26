@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <Product>ParaSeal PDC</Product>
+    <AssemblyTitle>ParaSeal PDC</AssemblyTitle>
+    <ApplicationIcon>Assets/paraseal.ico</ApplicationIcon>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <NativeLibrary Condition="'$(NativeLibrary)' == ''">$(MSBuildProjectDirectory)/../../build/windows-cpu/backend/paraseal_native.dll</NativeLibrary>
+  </PropertyGroup>
+  <ItemGroup>
+    <AvaloniaResource Include="Assets/**" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.23" />
+    <None Include="$(NativeLibrary)" Link="paraseal_native.dll"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="$(MSBuildProjectDirectory)/../../build/windows-cpu/backend/zlib1.dll" Link="zlib1.dll"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="$(MSBuildProjectDirectory)/../../build/windows-cpu/backend/paraseal_mpi_zip.exe" Link="paraseal_mpi_zip.exe"
+          Condition="Exists('$(MSBuildProjectDirectory)/../../build/windows-cpu/backend/paraseal_mpi_zip.exe')"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="$(MSBuildProjectDirectory)/../../build/windows-cpu/backend/paraseal_mpi_folder_zip.exe" Link="paraseal_mpi_folder_zip.exe"
+          Condition="Exists('$(MSBuildProjectDirectory)/../../build/windows-cpu/backend/paraseal_mpi_folder_zip.exe')"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="RequireNativeEngine" BeforeTargets="PrepareForBuild" Condition="!Exists('$(NativeLibrary)')">
+    <Error Text="Build the native engine first with scripts/build-windows.ps1." />
+  </Target>
+</Project>

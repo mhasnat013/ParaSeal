@@ -1,0 +1,510 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:activity="using:ParaSeal.Desktop.Features.Activity"
+        xmlns:svc="using:ParaSeal.Desktop.Features.Workspace"
+        x:Class="ParaSeal.Desktop.Shell.MainWindow"
+        Title="ParaSeal PDC" Icon="/Assets/paraseal.ico" Width="1220" Height="810" MinWidth="920" MinHeight="675"
+        WindowStartupLocation="CenterScreen" SizeChanged="OnWindowSizeChanged">
+  <Border Margin="8" Background="#D8DAD8" CornerRadius="28" Padding="8">
+  <Grid x:Name="RootShell" ColumnDefinitions="194,*,252" Background="{StaticResource Canvas}">
+    <Border x:Name="LeftSidebar" Background="{StaticResource Nav}" Padding="16,20" CornerRadius="22,0,0,22">
+      <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="24">
+        <StackPanel Orientation="Horizontal" Spacing="11">
+          <Image Width="34" Height="34" Source="/Assets/paraseal-mascot.png" />
+          <StackPanel VerticalAlignment="Center" Spacing="2">
+            <TextBlock FontSize="17" FontWeight="Bold" Foreground="{StaticResource NavInk}" Text="ParaSeal" />
+            <TextBlock Foreground="{StaticResource NavText}" FontSize="9" Text="PDC DESKTOP" />
+          </StackPanel>
+        </StackPanel>
+        <StackPanel x:Name="SidebarNavigation" Grid.Row="1" Spacing="6">
+          <TextBlock Classes="nav-group" Text="HOME" />
+          <Button Classes="nav selected" Content="Home dashboard" Tag="Dashboard" Click="OnNavigate" />
+          <Button Classes="nav" Content="Workspace" Tag="Workspace" Click="OnNavigate" />
+          <TextBlock Classes="nav-group" Text="OPERATIONS" Margin="0,12,0,0" />
+          <Button Classes="nav" Content="Compress" Tag="Compress" Click="OnNavigate" />
+          <Button Classes="nav" Content="Decompress" Tag="Decompress" Click="OnNavigate" />
+          <Button Classes="nav" Content="Encrypt" Tag="Encrypt" Click="OnNavigate" />
+          <Button Classes="nav" Content="Decrypt" Tag="Decrypt" Click="OnNavigate" />
+          <Button Classes="nav" Content="Job activity" Tag="Job activity" Click="OnNavigate" />
+          <Button Classes="nav" Content="Activity monitor" Tag="Activity monitor" Click="OnNavigate" />
+          <TextBlock Classes="nav-group" Text="ACCOUNT" Margin="0,12,0,0" />
+          <Button Classes="nav" Content="Profile management" Tag="Profile" Click="OnNavigate" />
+          <Button Classes="nav" Content="Application settings" Tag="Settings" Click="OnNavigate" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <Grid Grid.Column="1" RowDefinitions="Auto,Auto,Auto,*,Auto" RowSpacing="12" Margin="20,18,14,14">
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel Spacing="3">
+          <TextBlock x:Name="PageTitle" FontSize="31" FontWeight="Bold" Text="Dashboard" />
+          <TextBlock x:Name="PageSubtitle" Classes="secondary" Text="Archive operations and live system activity." />
+        </StackPanel>
+        <StackPanel x:Name="AddArea" IsVisible="False" Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <Button x:Name="AddFolders" Content="Add folders" Click="OnAddFolders" />
+          <Button x:Name="AddFiles" Classes="primary" Content="Add files" Click="OnAddFiles" />
+        </StackPanel>
+      </Grid>
+
+      <Border x:Name="DropArea" IsVisible="False" Grid.Row="1" Background="{StaticResource BlueWash}" CornerRadius="13" Padding="15,12"
+              DragDrop.AllowDrop="True" DragDrop.DragOver="OnDragOver" DragDrop.Drop="OnDrop">
+        <StackPanel Orientation="Horizontal" Spacing="12">
+          <Border Width="37" Height="37" Background="{StaticResource FileSurface}" CornerRadius="9">
+            <PathIcon Width="17" Height="17" Foreground="{StaticResource Brand}"
+                      Data="M2,13 L2,16 L16,16 L16,13 M9,12 L9,2 M5,6 L9,2 L13,6" />
+          </Border>
+          <StackPanel VerticalAlignment="Center" Spacing="2">
+            <TextBlock FontWeight="SemiBold" Text="Drop files or folders here" />
+            <TextBlock Classes="secondary" FontSize="12" Text="ParaSeal uses their existing disk locations." />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <Grid x:Name="OperationBar" Grid.Row="2" IsVisible="False">
+        <Button Classes="operation compress" x:Name="CompressFile" Content="Compress selected item" HorizontalAlignment="Stretch"
+                      Click="OnCompress" IsEnabled="False" />
+        <Button Classes="operation decompress" x:Name="RestoreFile" Content="Decompress archive" HorizontalAlignment="Stretch"
+                      Click="OnDecompress" IsEnabled="False" />
+        <Button Classes="operation encrypt" x:Name="EncryptFile" Content="Encrypt file" HorizontalAlignment="Stretch"
+                      Click="OnEncrypt" IsEnabled="False" />
+        <Button Classes="operation decrypt" x:Name="DecryptFile" Content="Decrypt archive" HorizontalAlignment="Stretch"
+                      Click="OnDecrypt" IsEnabled="False" />
+      </Grid>
+
+      <Grid x:Name="WorkspacePage" IsVisible="False" Grid.Row="3" ColumnDefinitions="*,265" ColumnSpacing="15">
+        <Border Classes="card">
+          <Grid RowDefinitions="Auto,Auto,Auto,*">
+            <Grid ColumnDefinitions="*,Auto" Margin="16,15,16,11">
+              <StackPanel Spacing="3">
+                <TextBlock x:Name="LocationTitle" Classes="section" Text="Workspace items" />
+                <TextBlock x:Name="LocationPath" Classes="secondary" FontSize="12"
+                           TextTrimming="CharacterEllipsis" Text="Files and folders you add appear here." />
+              </StackPanel>
+              <Button Grid.Column="1" x:Name="UpFolder" Content="Up" Click="OnUp" IsVisible="False" />
+            </Grid>
+            <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="16,0,16,12">
+              <TextBox x:Name="SearchBox" Watermark="Search this location"
+                       AutomationProperties.Name="Search this location" TextChanged="OnSearchChanged" />
+              <ComboBox Grid.Column="1" x:Name="SortBox" AutomationProperties.Name="Sort items"
+                        SelectionChanged="OnSortChanged">
+                <ComboBoxItem Content="Name A–Z" />
+                <ComboBoxItem Content="Name Z–A" />
+                <ComboBoxItem Content="Largest first" />
+              </ComboBox>
+            </Grid>
+            <Border Grid.Row="2" Background="{StaticResource Canvas}" Padding="16,8">
+              <Grid ColumnDefinitions="*,62,85">
+                <TextBlock FontWeight="SemiBold" Text="Name" />
+                <TextBlock Grid.Column="1" FontWeight="SemiBold" Text="Type" />
+                <TextBlock Grid.Column="2" FontWeight="SemiBold" HorizontalAlignment="Right" Text="Size" />
+              </Grid>
+            </Border>
+            <ListBox Grid.Row="3" x:Name="FileList" Margin="4,3,4,8" Background="Transparent"
+                     AutomationProperties.Name="Workspace files" SelectionChanged="OnSelectionChanged"
+                     DoubleTapped="OnOpen" KeyDown="OnListKeyDown">
+              <ListBox.ItemTemplate>
+                <DataTemplate DataType="svc:FileEntry" x:DataType="svc:FileEntry">
+                  <Grid ColumnDefinitions="*,62,85" Margin="3,4">
+                    <TextBlock Text="{CompiledBinding Name}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Grid.Column="1" Classes="secondary" Text="{CompiledBinding Type}" />
+                    <TextBlock Grid.Column="2" Classes="secondary" HorizontalAlignment="Right"
+                               Text="{CompiledBinding Size}" />
+                  </Grid>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+            <TextBlock Grid.Row="3" x:Name="EmptyList" IsHitTestVisible="False" Classes="secondary"
+                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                       Text="No items in this location." />
+          </Grid>
+        </Border>
+
+        <Border Grid.Column="1" Classes="card details" Padding="16">
+          <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Spacing="13">
+              <TextBlock Classes="section" Text="Selected item" />
+              <TextBlock x:Name="SelectionLabel" Classes="secondary" Text="Select an item to continue."
+                         TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" />
+              <TextBlock x:Name="InputTypeLabel" Classes="secondary" Text="Detected type · none" TextWrapping="Wrap" />
+              <TextBlock x:Name="GpuRestoreWarning" IsVisible="False" FontSize="11" Classes="secondary" TextWrapping="Wrap"
+                         Text="GPU restore supports ZIPs created by the current GPU encoder. Use Automatic for other ZIPs." />
+              <Button x:Name="OpenFolder" Content="Browse folder" HorizontalAlignment="Stretch"
+                      Click="OnOpenFolder" IsEnabled="False" />
+              <StackPanel x:Name="CompressionEffortPanel" Spacing="4" IsVisible="False">
+                <TextBlock Classes="secondary" Text="Compression effort" />
+                <ComboBox x:Name="CompressionEffortBox" SelectedIndex="1" AutomationProperties.Name="Compression effort">
+                  <ComboBoxItem Content="60% · faster" />
+                  <ComboBoxItem Content="70% · balanced" />
+                  <ComboBoxItem Content="90% · stronger Deflate effort" />
+                </ComboBox>
+                <TextBlock Classes="secondary" FontSize="11" Text="Effort setting, not a guaranteed size reduction. ParaSeal reports the actual result." TextWrapping="Wrap" />
+                <TextBlock x:Name="GpuZipWarning" IsVisible="False" FontSize="11" TextWrapping="Wrap" Classes="secondary"
+                           Text="Experimental GPU ZIP uses a fixed strategy and CPU verification; it may produce larger files." />
+              </StackPanel>
+              <StackPanel x:Name="EncryptionFormatPanel" Spacing="4" IsVisible="False">
+                <TextBlock Classes="secondary" Text="Encrypted archive format" />
+                <ComboBox x:Name="EncryptionFormatBox" SelectedIndex="0" SelectionChanged="OnEncryptionFormatChanged" HorizontalAlignment="Stretch">
+                  <ComboBoxItem Content="PSK v1 · recommended" />
+                  <ComboBoxItem Content="Transitional · CUDA available" />
+                </ComboBox>
+                <TextBlock Classes="secondary" FontSize="11" Text="PSK v1 uses the CPU. CUDA is available for the transitional format." TextWrapping="Wrap" />
+              </StackPanel>
+              <Button x:Name="RemoveItem" Content="Remove from workspace" HorizontalAlignment="Stretch"
+                      Click="OnRemove" IsEnabled="False" />
+              <Separator />
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Border x:Name="ProcessingRobot" Width="28" Height="28">
+                  <Grid RowDefinitions="4,*,4" Margin="2">
+                    <Border Grid.Row="0" Width="3" Background="#287A80" HorizontalAlignment="Center" />
+                    <Border Grid.Row="1" Background="#287A80" CornerRadius="6" Padding="4">
+                      <Grid ColumnDefinitions="*,*" ColumnSpacing="4">
+                        <Border Width="4" Height="4" CornerRadius="2" Background="White" />
+                        <Border Grid.Column="1" Width="4" Height="4" CornerRadius="2" Background="White" />
+                      </Grid>
+                    </Border>
+                    <Border Grid.Row="2" Width="12" Background="#287A80" CornerRadius="2" HorizontalAlignment="Center" />
+                  </Grid>
+                </Border>
+                <TextBlock Classes="section" Text="Processing" />
+              </StackPanel>
+              <TextBlock x:Name="JobLine" Classes="secondary" Text="No job running" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding #ElapsedTime.Text}" Classes="secondary" />
+              <TextBlock x:Name="JobSizeLine" Classes="secondary" Text="Source and output sizes will appear here." TextWrapping="Wrap" />
+              <TextBlock Text="{Binding #CurrentStage.Text}" TextWrapping="Wrap" Classes="secondary" />
+              <Border Background="#E1EBF0" CornerRadius="10" Padding="10">
+                <StackPanel Spacing="3">
+                  <TextBlock Text="LIVE EXECUTION" FontWeight="SemiBold" FontSize="11" />
+                  <TextBlock Text="{Binding #FlowStatus.Text}" FontSize="12" TextWrapping="Wrap" />
+                </StackPanel>
+              </Border>
+              <Button Content="Open job activity" Tag="Job activity" Click="OnNavigate" />
+              <ProgressBar x:Name="JobProgress" Minimum="0" Maximum="100" Height="7"
+                           AutomationProperties.Name="Archive job progress" />
+              <Button x:Name="CancelJob" Content="Cancel job" Click="OnCancel" IsVisible="False" />
+            </StackPanel>
+          </ScrollViewer>
+        </Border>
+      </Grid>
+
+      <ScrollViewer x:Name="DashboardPage" Grid.Row="3" HorizontalScrollBarVisibility="Disabled">
+        <Grid RowDefinitions="Auto,Auto" RowSpacing="16">
+          <StackPanel Spacing="16">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14">
+              <StackPanel Spacing="4">
+                <TextBlock Text="Overview" FontSize="29" FontWeight="Bold" />
+                <TextBlock Text="Live system and job activity" Classes="secondary" />
+              </StackPanel>
+              <Border Grid.Column="1" Background="{StaticResource StatusSurface}" CornerRadius="16" Padding="14,8" VerticalAlignment="Center">
+                <TextBlock Text="LOCAL · READY" Foreground="{StaticResource Brand}" FontWeight="Bold" />
+              </Border>
+            </Grid>
+            <Grid x:Name="DashboardStatsGrid" ColumnDefinitions="*,*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="12">
+              <Border x:Name="DashboardCpuCard" Classes="card" Background="#DCE7F2" Padding="18">
+                <StackPanel Spacing="10">
+                  <TextBlock Text="System CPU" FontWeight="SemiBold" />
+                  <TextBlock x:Name="DashboardCpu" Text="Sampling…" FontSize="25" FontWeight="Bold" />
+                  <ProgressBar x:Name="DashboardCpuBar" Height="7" Maximum="100" Foreground="#24A982" />
+                </StackPanel>
+              </Border>
+              <Border x:Name="DashboardLogicalCard" Grid.Column="1" Classes="card" Background="#DDEBE6" Padding="18">
+                <StackPanel Spacing="10">
+                  <TextBlock Text="Logical processors" FontWeight="SemiBold" />
+                  <TextBlock x:Name="DashboardLogical" Text="Sampling…" FontSize="25" FontWeight="Bold" TextWrapping="Wrap" />
+                  <TextBlock x:Name="DashboardThreads" Classes="secondary" Text="Worker details loading" TextWrapping="Wrap" />
+                </StackPanel>
+              </Border>
+              <Border x:Name="DashboardWorkersCard" Grid.Column="2" Classes="card" Background="#E8E5F1" Padding="18">
+                <StackPanel Spacing="10">
+                  <TextBlock Text="Archive workers" FontWeight="SemiBold" />
+                  <TextBlock x:Name="DashboardWorkers" Text="Sampling…" FontSize="25" FontWeight="Bold" />
+                  <TextBlock x:Name="DashboardCuda" Classes="secondary" Text="Checking CUDA…" TextWrapping="Wrap" />
+                </StackPanel>
+              </Border>
+            </Grid>
+            <Border Classes="card" Background="#DDEBE6" Padding="17">
+              <Grid RowDefinitions="Auto,Auto,150,Auto" RowSpacing="9">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Text="CPU activity" FontSize="20" FontWeight="SemiBold" />
+                  <TextBlock Grid.Column="1" Text="Last 60 seconds" Classes="secondary" VerticalAlignment="Center" />
+                </Grid>
+                <Grid Grid.Row="1" ColumnDefinitions="*,Auto">
+                  <TextBlock x:Name="DashboardJobState" Text="No archive job running" Classes="secondary" />
+                  <TextBlock x:Name="DashboardProvider" Grid.Column="1" Text="Automatic resource selection" Foreground="{StaticResource Brand}" FontWeight="SemiBold" />
+                </Grid>
+                <activity:HistoryChart x:Name="DashboardActivityChart" Grid.Row="2" />
+                <TextBlock x:Name="DashboardSize" Grid.Row="3" Text="File size change appears after each completed operation." Classes="secondary" TextWrapping="Wrap" />
+              </Grid>
+            </Border>
+            <TextBlock Text="Archive operations" Classes="section" />
+            <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="12">
+              <Button Classes="operation compress" Tag="Compress" Click="OnNavigate" HorizontalAlignment="Stretch">
+                <StackPanel Spacing="6" Margin="8,10">
+                  <TextBlock Text="Compress" FontSize="18" FontWeight="Bold" />
+                  <TextBlock Text="Keep original file formats in a ZIP" Classes="secondary" TextWrapping="Wrap" />
+                </StackPanel>
+              </Button>
+              <Button Grid.Column="1" Classes="operation decompress" Tag="Decompress" Click="OnNavigate" HorizontalAlignment="Stretch">
+                <StackPanel Spacing="6" Margin="8,10">
+                  <TextBlock Text="Decompress" FontSize="18" FontWeight="Bold" />
+                  <TextBlock Text="Restore a ZIP archive" Classes="secondary" />
+                </StackPanel>
+              </Button>
+              <Button Grid.Row="1" Classes="operation encrypt" Tag="Encrypt" Click="OnNavigate" HorizontalAlignment="Stretch">
+                <StackPanel Spacing="6" Margin="8,10">
+                  <TextBlock Text="Encrypt" FontSize="18" FontWeight="Bold" />
+                  <TextBlock Text="Compress, then authenticate and encrypt as PSK" Classes="secondary" TextWrapping="Wrap" />
+                </StackPanel>
+              </Button>
+              <Button Grid.Row="1" Grid.Column="1" Classes="operation decrypt" Tag="Decrypt" Click="OnNavigate" HorizontalAlignment="Stretch">
+                <StackPanel Spacing="6" Margin="8,10">
+                  <TextBlock Text="Decrypt" FontSize="18" FontWeight="Bold" />
+                  <TextBlock Text="Authenticate, decrypt, then restore" Classes="secondary" TextWrapping="Wrap" />
+                </StackPanel>
+              </Button>
+            </Grid>
+            <Border Classes="card" Background="{StaticResource DetailsSurface}" Padding="18"
+                    DragDrop.AllowDrop="True" DragDrop.DragOver="OnDragOver" DragDrop.Drop="OnDrop">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                <StackPanel Spacing="5" VerticalAlignment="Center">
+                  <TextBlock Text="File workspace" FontWeight="SemiBold" />
+                  <TextBlock Text="Drop files or folders here to add them." Classes="secondary" TextWrapping="Wrap" />
+                </StackPanel>
+                <Button Grid.Column="1" Content="Browse workspace" Tag="Workspace" Click="OnNavigate" />
+              </Grid>
+            </Border>
+          </StackPanel>
+          <StackPanel Grid.Row="1" Spacing="14">
+            <Border Classes="card" Background="#F1E6CE" Padding="18">
+              <StackPanel Spacing="8">
+                <TextBlock Text="Current job" Classes="section" />
+                <TextBlock Text="{Binding #JobLine.Text}" TextWrapping="Wrap" />
+                <ProgressBar Value="{Binding #JobProgress.Value}" Maximum="100" Height="7" />
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </Grid>
+      </ScrollViewer>
+
+      <Border x:Name="JobActivityPage" Grid.Row="3" Classes="card" IsVisible="False" Padding="18">
+        <Grid RowDefinitions="Auto,Auto,Auto,*" RowSpacing="12">
+          <StackPanel Spacing="4">
+            <TextBlock Text="Current step" Classes="section" />
+            <TextBlock x:Name="CurrentStage" Text="No archive job has started yet." TextWrapping="Wrap" />
+          </StackPanel>
+          <Border Grid.Row="1" Background="#EDF3F4" CornerRadius="14" Padding="14">
+            <StackPanel Spacing="10">
+              <TextBlock Text="Live processing flow" FontWeight="SemiBold" FontSize="16" />
+              <TextBlock x:Name="FlowStatus" Text="Waiting for a job." TextWrapping="Wrap" Classes="secondary" />
+              <Grid ColumnDefinitions="*,Auto,*,Auto,*,Auto,*" ColumnSpacing="5">
+                <Border x:Name="FlowInput" Classes="flow" Grid.Column="0"><TextBlock Text="INPUT" HorizontalAlignment="Center" /></Border>
+                <TextBlock Grid.Column="1" Text="→" VerticalAlignment="Center" />
+                <Border x:Name="FlowCpu" Classes="flow" Grid.Column="2"><TextBlock Text="CPU / MPI" HorizontalAlignment="Center" /></Border>
+                <TextBlock Grid.Column="3" Text="→" VerticalAlignment="Center" />
+                <Border x:Name="FlowGpu" Classes="flow" Grid.Column="4"><TextBlock Text="GPU*" HorizontalAlignment="Center" /></Border>
+                <TextBlock Grid.Column="5" Text="→" VerticalAlignment="Center" />
+                <Border x:Name="FlowOutput" Classes="flow" Grid.Column="6"><TextBlock Text="OUTPUT" HorizontalAlignment="Center" /></Border>
+              </Grid>
+              <TextBlock x:Name="FlowGpuDetail" Text="GPU activity has not been observed in a job." FontSize="12" Classes="secondary" TextWrapping="Wrap" />
+              <TextBlock Text="* GPU is optional. Nodes show reported stages and completed GPU blocks, not a hardware-level trace." FontSize="11" Classes="secondary" TextWrapping="Wrap" />
+            </StackPanel>
+          </Border>
+          <TextBlock Grid.Row="2" Text="Session log · newest first" Classes="secondary" />
+          <ListBox x:Name="JobEvents" Grid.Row="3" Background="Transparent" AutomationProperties.Name="Archive session log">
+            <ListBox.ItemTemplate>
+              <DataTemplate>
+                <TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="2,6" />
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </Grid>
+      </Border>
+
+      <Border x:Name="MonitorPage" Grid.Row="3" Classes="card" IsVisible="False" Padding="16">
+        <Grid ColumnDefinitions="185,*" ColumnSpacing="15">
+          <Border Background="#E7E9ED" CornerRadius="12" Padding="10">
+            <StackPanel Spacing="9">
+              <TextBlock Text="Performance" FontSize="16" FontWeight="SemiBold" Margin="6,4" />
+              <ListBox x:Name="MetricRail" SelectedIndex="1" SelectionChanged="OnMetricChanged" Background="Transparent">
+                <ListBoxItem><StackPanel Spacing="3">
+                  <TextBlock Text="CPU" FontWeight="SemiBold" />
+                  <TextBlock x:Name="SystemCpuText" Classes="secondary" Text="System CPU · Sampling" />
+                  <activity:HistoryChart x:Name="CpuMini" Height="24" />
+                </StackPanel></ListBoxItem>
+                <ListBoxItem><StackPanel Spacing="3">
+                  <TextBlock Text="Memory" FontWeight="SemiBold" />
+                  <TextBlock x:Name="MemoryText" Classes="secondary" Text="Sampling" />
+                  <activity:HistoryChart x:Name="MemoryMini" Height="24" />
+                </StackPanel></ListBoxItem>
+                <ListBoxItem><StackPanel Spacing="3">
+                  <TextBlock Text="CUDA Delta" FontWeight="SemiBold" />
+                  <TextBlock x:Name="CudaRateText" Classes="secondary" Text="Checking device" />
+                  <activity:HistoryChart x:Name="CudaMini" Height="24" />
+                </StackPanel></ListBoxItem>
+                <ListBoxItem><StackPanel Spacing="3">
+                  <TextBlock Text="Archive workers" FontWeight="SemiBold" />
+                  <TextBlock x:Name="WorkerRateText" Classes="secondary" Text="Sampling" />
+                  <activity:HistoryChart x:Name="WorkerMini" Height="24" />
+                </StackPanel></ListBoxItem>
+              </ListBox>
+            </StackPanel>
+          </Border>
+          <Grid Grid.Column="1" RowDefinitions="Auto,Auto,*,Auto,Auto" RowSpacing="8">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock x:Name="MetricTitle" Text="Memory activity" FontSize="25" FontWeight="SemiBold" />
+              <TextBlock x:Name="MetricValue" Grid.Column="1" VerticalAlignment="Center" FontSize="17" />
+            </Grid>
+            <Grid Grid.Row="1" ColumnDefinitions="*,Auto">
+              <TextBlock x:Name="MetricCaption" Text="Physical memory in use over the last 60 seconds" Classes="secondary" />
+              <TextBlock x:Name="MetricScale" Grid.Column="1" Text="100%" Classes="secondary" />
+            </Grid>
+            <Border Grid.Row="2" BorderBrush="{StaticResource Line}" BorderThickness="1" Background="#F8F7F4">
+              <activity:HistoryChart x:Name="ActivityHistory" />
+            </Border>
+            <Grid Grid.Row="3" ColumnDefinitions="*,Auto">
+              <TextBlock Text="60 seconds ago" Classes="secondary" />
+              <TextBlock Grid.Column="1" Text="Now" Classes="secondary" />
+            </Grid>
+            <StackPanel Grid.Row="4" Spacing="7">
+              <StackPanel x:Name="MemoryComposition" Spacing="4">
+                <TextBlock Text="Memory composition" Classes="secondary" />
+                <ProgressBar x:Name="UsedMemoryBar" Height="16" Maximum="100"
+                             AutomationProperties.Name="Physical memory in use" />
+              </StackPanel>
+              <Border Background="#E7E9ED" Padding="12" CornerRadius="9">
+                <TextBlock x:Name="MetricDetails" Text="Waiting for live samples…" TextWrapping="Wrap" />
+              </Border>
+            </StackPanel>
+          </Grid>
+        </Grid>
+      </Border>
+
+      <Border x:Name="ProfilePage" Grid.Row="3" Classes="card" IsVisible="False" Padding="22">
+        <ScrollViewer>
+          <StackPanel Spacing="16" MaxWidth="760" HorizontalAlignment="Left">
+            <Grid ColumnDefinitions="*,110">
+              <StackPanel Spacing="5">
+                <TextBlock Text="Profile management" Classes="section" />
+                <TextBlock Text="Your local ParaSeal identity and workspace security" Classes="secondary" />
+                <TextBlock x:Name="ProfileLockState" Classes="secondary" />
+              </StackPanel>
+              <Border Grid.Column="1" Background="#DCE7F2" CornerRadius="20" Padding="14">
+                <Image Width="78" Height="78" Source="/Assets/paraseal-mascot.png" />
+              </Border>
+            </Grid>
+            <Border Classes="card" Background="#E6E9EE" Padding="16">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="18">
+                <StackPanel Spacing="5">
+                  <TextBlock Text="Local desktop profile" FontWeight="SemiBold" />
+                  <TextBlock Text="ParaSeal PDC · This profile stays on this PC" Classes="secondary" />
+                </StackPanel>
+                <TextBlock Grid.Column="1" Text="ACTIVE" Foreground="{StaticResource Brand}" FontWeight="Bold" VerticalAlignment="Center" />
+              </Grid>
+            </Border>
+            <TextBlock Text="Workspace security" Classes="section" />
+            <TextBlock Text="Use an optional app-lock password at startup. Archive passwords are separate and are never reused here." TextWrapping="Wrap" Classes="secondary" />
+            <StackPanel x:Name="CurrentPasswordRow" Spacing="6">
+              <TextBlock Text="Current workspace password" FontWeight="SemiBold" />
+              <TextBox x:Name="CurrentProfilePassword" PasswordChar="●" MaxLength="1024"
+                       AutomationProperties.Name="Current workspace password" />
+              <Button x:Name="ProfileLockButton" Click="OnLockToggle" Content="Turn on app lock" />
+            </StackPanel>
+            <Separator />
+            <TextBlock Text="New workspace password" FontWeight="SemiBold" />
+            <TextBox x:Name="NewProfilePassword" PasswordChar="●" MaxLength="1024"
+                     AutomationProperties.Name="New workspace password" />
+            <TextBlock Text="Confirm new workspace password" FontWeight="SemiBold" />
+            <TextBox x:Name="ConfirmProfilePassword" PasswordChar="●" MaxLength="1024"
+                     AutomationProperties.Name="Confirm new workspace password" />
+            <Button x:Name="ProfileChangePassword" Classes="primary" Content="Set local password"
+                    Click="OnChangeProfilePassword" />
+            <TextBlock x:Name="ProfileFeedback" TextWrapping="Wrap" Classes="secondary" />
+            <Separator />
+            <TextBlock Text="Profile data" Classes="section" />
+            <TextBlock Text="Preferences and the password verifier are stored locally under your Windows application data folder." TextWrapping="Wrap" Classes="secondary" />
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+      <Border x:Name="SettingsPage" Grid.Row="3" Classes="card" IsVisible="False" Padding="22">
+        <StackPanel Spacing="15" MaxWidth="760" HorizontalAlignment="Left">
+          <TextBlock Text="Application settings" Classes="section" />
+          <TextBlock Text="Control how ParaSeal runs jobs and presents live activity." Classes="secondary" />
+          <TextBlock Text="Live feedback" Classes="section" />
+          <CheckBox x:Name="AnimateJobsToggle" Content="Animate the mascot and show active processing state" />
+          <TextBlock Text="Job Activity records each stage, output path, provider, throughput, and errors." TextWrapping="Wrap" Classes="secondary" />
+          <Button Classes="primary" Content="Save settings" Click="OnSaveSettings" />
+          <TextBlock x:Name="SettingsFeedback" Classes="secondary" TextWrapping="Wrap" />
+        </StackPanel>
+      </Border>
+
+      <Border Grid.Row="4" Padding="14,9" Background="{StaticResource StatusSurface}" BorderBrush="{StaticResource Line}"
+              BorderThickness="1" CornerRadius="10">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+          <TextBlock x:Name="StatusText" TextWrapping="Wrap" Text="Ready" />
+          <TextBlock Grid.Column="1" x:Name="ItemCount" Classes="secondary" Text="0 items" />
+        </Grid>
+      </Border>
+    </Grid>
+    <Border x:Name="ResourceRail" Grid.Column="2" Background="#E9ECE8" CornerRadius="0,22,22,0" Padding="13,18">
+      <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" RowSpacing="13">
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Text="LOCAL PROFILE" Classes="nav-group" VerticalAlignment="Center" />
+          <Border Grid.Column="1" Width="38" Height="38" CornerRadius="19" Background="#DCE7F2">
+            <Image Source="/Assets/paraseal-mascot.png" Margin="5" />
+          </Border>
+        </Grid>
+        <Border Grid.Row="1" Classes="card" Background="#DDEBE6" Padding="13">
+          <StackPanel Spacing="5">
+            <TextBlock Text="ParaSeal PDC" FontWeight="SemiBold" />
+            <TextBlock Text="Offline · this device" Classes="secondary" FontSize="12" />
+            <Button Content="Manage profile" Tag="Profile" Click="OnNavigate" HorizontalAlignment="Stretch" />
+          </StackPanel>
+        </Border>
+        <TextBlock Grid.Row="2" Text="LIVE RESOURCES" Classes="nav-group" Margin="2,4,0,0" />
+        <StackPanel Grid.Row="3" Spacing="10">
+          <Border Classes="card" Padding="12">
+            <StackPanel Spacing="6">
+              <Grid ColumnDefinitions="*,Auto"><TextBlock Text="CPU" FontWeight="SemiBold" /><TextBlock x:Name="RailCpu" Grid.Column="1" Text="Sampling" Classes="secondary" /></Grid>
+              <ProgressBar x:Name="RailCpuBar" Height="6" Maximum="100" Foreground="#16866C" />
+              <TextBlock x:Name="RailCores" Text="Logical processors · checking" Classes="secondary" FontSize="11" />
+            </StackPanel>
+          </Border>
+          <Border Classes="card" Padding="12">
+            <StackPanel Spacing="6">
+              <Grid ColumnDefinitions="*,Auto"><TextBlock Text="Memory" FontWeight="SemiBold" /><TextBlock x:Name="RailMemory" Grid.Column="1" Text="Sampling" Classes="secondary" /></Grid>
+              <ProgressBar x:Name="RailMemoryBar" Height="6" Maximum="100" Foreground="#58B99C" />
+            </StackPanel>
+          </Border>
+          <Border Classes="card" Background="#E6E5EF" Padding="12">
+            <StackPanel Spacing="6">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="Execution" FontWeight="SemiBold" />
+                <TextBlock Grid.Column="1" Text="AUTO" FontSize="10" FontWeight="Bold" Foreground="{StaticResource Brand}" />
+              </Grid>
+              <ComboBox x:Name="ProviderBox" SelectedIndex="0" HorizontalAlignment="Stretch"
+                        SelectionChanged="OnProviderChanged" AutomationProperties.Name="Execution mode">
+                <ComboBoxItem Content="Automatic · recommended" />
+                <ComboBoxItem Content="Sequential" />
+                <ComboBoxItem x:Name="OpenMpProviderItem" Content="OpenMP" />
+                <ComboBoxItem x:Name="CudaProviderItem" Content="CUDA · Encrypt" IsEnabled="False" />
+                <ComboBoxItem x:Name="MpiProviderItem" Content="MPI · file compression" IsEnabled="False" />
+              </ComboBox>
+              <TextBlock x:Name="RailProvider" Text="Chooses a supported provider for each job" TextWrapping="Wrap" Classes="secondary" FontSize="11" />
+              <TextBlock x:Name="RailWorkers" Text="Workers · sampling" Classes="secondary" FontSize="11" />
+              <TextBlock x:Name="RailCuda" Text="CUDA · checking" Classes="secondary" FontSize="11" />
+            </StackPanel>
+          </Border>
+          <Border Classes="card" Background="#202B37" Padding="12">
+            <StackPanel Spacing="7">
+            <TextBlock Text="CURRENT JOB" Foreground="#B9DCD5" FontWeight="Bold" FontSize="10" />
+              <TextBlock x:Name="RailJob" Text="Ready for a file or folder" Foreground="White" TextWrapping="Wrap" />
+              <TextBlock x:Name="ElapsedTime" Text="Elapsed · 00:00" Foreground="#DDEBE6" />
+              <ProgressBar x:Name="RailProgress" Height="6" Maximum="100" />
+              <Button Classes="on-dark" Content="Open activity" Tag="Job activity" Click="OnNavigate" HorizontalAlignment="Stretch" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </Grid>
+    </Border>
+  </Grid>
+  </Border>
+</Window>
